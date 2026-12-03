@@ -1,0 +1,126 @@
+
+import java.util.*;
+
+class SeatSure {
+
+    static String[] events = {
+        "Concert", "Dance Show", "Movie", "Sports"
+    };
+
+    static int[][] seats = new int[4][5];
+
+    static HashMap<String, String> bookings = new HashMap<>();
+
+    // Linear Search - O(n)
+    static int linearSearch(String name) {
+        for (int i = 0; i < events.length; i++) {
+            if (events[i].equalsIgnoreCase(name))
+                return i;
+        }
+        return -1;
+    }
+
+    // Binary Search - O(log n)
+    static int binarySearch(String[] arr, String name) {
+        int low = 0, high = arr.length - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            int result = arr[mid].compareToIgnoreCase(name);
+
+            if (result == 0) return mid;
+            if (result < 0) low = mid + 1;
+            else high = mid - 1;
+        }
+        return -1;
+    }
+
+    // Display seats
+    static void displaySeats(int event) {
+        System.out.println("0 = Available, 1 = Booked");
+
+        for (int i = 0; i < seats[event].length; i++) {
+            System.out.print(seats[event][i] + " ");
+        }
+        System.out.println();
+    }
+
+    // Seat booking using HashMap
+    static void bookSeat(String user, int event, int seat) {
+
+        String key = event + "-" + seat;
+
+        if (seat < 0 || seat >= 5) {
+            System.out.println("Invalid seat!");
+        }
+        else if (bookings.containsKey(key)) {
+            System.out.println("Seat already booked!");
+        }
+        else {
+            bookings.put(key, user);
+            seats[event][seat] = 1;
+            System.out.println("Booking successful!");
+        }
+    }
+
+    // Nested loop - O(n²)
+    static void compareSeats() {
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                System.out.print(i + "," + j + " ");
+            }
+        }
+        System.out.println();
+    }
+
+    // Recursion - O(n)
+    static int countAvailable(int[] row, int index) {
+        if (index == row.length)
+            return 0;
+
+        return (row[index] == 0 ? 1 : 0)
+                + countAvailable(row, index + 1);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("===== SEATSURE TICKET BOOKING =====");
+
+        System.out.println("Available Events:");
+
+        for (String event : events) {
+            System.out.println(event);
+        }
+
+        System.out.print("Enter event name: ");
+        String name = sc.nextLine();
+
+        int eventIndex = linearSearch(name);
+
+        if (eventIndex == -1) {
+            System.out.println("Event not found!");
+            return;
+        }
+
+        System.out.println("Event Found: " + events[eventIndex]);
+
+        displaySeats(eventIndex);
+
+        System.out.print("Enter your name: ");
+        String user = sc.nextLine();
+
+        System.out.print("Enter seat number (0-4): ");
+        int seat = sc.nextInt();
+
+        bookSeat(user, eventIndex, seat);
+
+        displaySeats(eventIndex);
+
+        System.out.println("Available seats: "
+                + countAvailable(seats[eventIndex], 0));
+
+        sc.close();
+    }
+}
